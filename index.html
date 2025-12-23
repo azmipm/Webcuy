@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guitar Master - Aplikasi Belajar Gitar</title>
+    <style>
+        :root {
+            --wood: #5d4037;
+            --fret: #d7ccc8;
+            --accent: #ffab40;
+            --bg: #121212;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 90%;
+            max-width: 850px;
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+            text-align: center;
+        }
+
+        .screen { display: none; animation: fadeIn 0.4s; }
+        .active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Tombol Utama */
+        button {
+            background: var(--accent);
+            color: #121212;
+            border: none;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        button:hover { background: #ffd180; transform: translateY(-3px); }
+
+        .btn-exit { background: #e53935; color: white; }
+        .btn-back { background: #555; color: white; margin-top: 30px; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Guitar Neck Visual */
+        .guitar-neck {
+            background: #3e2723;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            border: 4px solid #261b15;
+            position: relative;
+            margin: 20px 0;
+        }
+        .string {
+            flex: 1;
+            border-bottom: 1px solid var(--fret);
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .string:hover { background: rgba(255,171,64,0.1); }
+        .string:active { background: rgba(255,171,64,0.3); }
+
+        /* Chord Visualizer */
+        .chord-box {
+            background: #fff;
+            color: #000;
+            width: 120px;
+            height: 150px;
+            margin: 10px auto;
+            border: 2px solid #000;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        #bpm-val { font-size: 3rem; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="screen-home" class="screen active">
+        <h1 style="font-size: 3rem; color: var(--accent);">GUITAR MASTER</h1>
+        <p>Aplikasi Belajar Gitar Interaktif & Modern</p>
+        <div style="margin-top: 50px;">
+            <button onclick="changeScreen('screen-menu')" style="width: 200px; padding: 20px;">MULAI</button><br>
+            <button onclick="exitApp()" class="btn-exit" style="width: 200px;">EXIT</button>
+        </div>
+    </div>
+
+    <div id="screen-menu" class="screen">
+        <h2>Pilih Modul Belajar</h2>
+        <div class="menu-grid">
+            <button onclick="changeScreen('screen-teori')">1. Teori Musik Dasar</button>
+            <button onclick="changeScreen('screen-chord')">2. Chord Gitar Interaktif</button>
+            <button onclick="changeScreen('screen-virtual')">3. Simulasi Gitar Virtual</button>
+            <button onclick="changeScreen('screen-metro')">4. Metronome</button>
+            <button onclick="changeScreen('screen-quiz')">5. Latihan & Kuis</button>
+            <button onclick="changeScreen('screen-progress')">6. Progress Belajar</button>
+        </div>
+        <button class="btn-back" onclick="changeScreen('screen-home')">Keluar ke Beranda</button>
+    </div>
+
+    <div id="screen-teori" class="screen">
+        <h3>Teori Dasar Gitar</h3>
+        <div style="text-align: left; padding: 0 20px;">
+            <p><b>1. Nama Senar:</b> E (6), A (5), D (4), G (3), B (2), E (1)</p>
+            <p><b>2. Fretboard:</b> Setiap kotak (fret) menaikkan nada sebesar setengah (half-step).</p>
+            <p><b>3. Postur:</b> Cara memegang pick dan posisi tangan kiri pada fret.</p>
+        </div>
+        
+        <button class="btn-back" onclick="changeScreen('screen-menu')">Kembali ke Menu</button>
+    </div>
+
+    <div id="screen-chord" class="screen">
+        <h3>Chord Gitar Interaktif</h3>
+        <p>Klik nama chord untuk melihat diagram:</p>
+        <button onclick="showChord('C Mayor')">C</button>
+        <button onclick="showChord('G Mayor')">G</button>
+        <button onclick="showChord('A Minor')">Am</button>
+        <div id="chord-display" style="margin-top: 20px; font-size: 1.2rem;">
+            Pilih chord di atas
+        </div>
+        
+        <button class="btn-back" onclick="changeScreen('screen-menu')">Kembali ke Menu</button>
+    </div>
+
+    <div id="screen-virtual" class="screen">
+        <h3>Simulasi Gitar Virtual</h3>
+        <p>Petik senar di bawah ini:</p>
+        <div class="guitar-neck">
+            <div class="string" onclick="playSound(82)"> <small>&nbsp;E (Low)</small></div>
+            <div class="string" onclick="playSound(110)"> <small>&nbsp;A</small></div>
+            <div class="string" onclick="playSound(146)"> <small>&nbsp;D</small></div>
+            <div class="string" onclick="playSound(196)"> <small>&nbsp;G</small></div>
+            <div class="string" onclick="playSound(246)"> <small>&nbsp;B</small></div>
+            <div class="string" onclick="playSound(329)"> <small>&nbsp;E (High)</small></div>
+        </div>
+        <button class="btn-back" onclick="changeScreen('screen-menu')">Kembali ke Menu</button>
+    </div>
+
+    <div id="screen-metro" class="screen">
+        <h3>Metronome</h3>
+        <div id="bpm-val">120</div>
+        <p>BPM</p>
+        <input type="range" min="40" max="220" value="120" id="bpm-slider" style="width: 80%;">
+        <br><br>
+        <button id="btn-metro" onclick="toggleMetronome()">START</button>
+        <button class="btn-back" onclick="changeScreen('screen-menu')">Kembali ke Menu</button>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+        <h3>Latihan & Kuis</h3>
+        <div id="quiz-area">
+            <p>Senar paling bawah (paling tipis) pada gitar bernada apa?</p>
+            <button onclick="alert('Benar!')">E Tinggi (High E)</button>
+            <button onclick="alert('Salah, itu senar nomor 6')">E Rendah (Low E)</button>
+            <button onclick="alert('Salah, itu senar nomor 5')">A</button>
+        </div>
+        <button class="btn-back" onclick="changeScreen('screen-menu')">Kembali ke Menu</button>
+    </div>
+
+    <div id="screen-progress" class="screen">
+        <h3>Progress Belajar</h3>
+        <p>Teori Dasar: 100%</p>
+        <p>Chord Dasar: 40%</p>
+        <div style="background: #333; height: 25px; border-radius: 15px; overflow: hidden;">
+            <div style="background: var(--accent); width: 65%; height: 100%;"></div>
+        </div>
+        <p>Status: <b>Menengah (Intermediate)</b></p>
+        <button class="btn-back" onclick="changeScreen('screen-menu')">Kembali ke Menu</button>
+    </div>
+
+</div>
+
+<script>
+    // Navigasi
+    function changeScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id !== 'screen-metro') stopMetronome();
+    }
+
+    function exitApp() {
+        if(confirm("Apakah Anda ingin keluar?")) {
+            document.body.innerHTML = "<h1>Aplikasi Ditutup. Sampai Jumpa!</h1>";
+        }
+    }
+
+    // Audio Engine
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(freq) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        osc.type = 'triangle'; // Suara lebih mirip petikan gitar
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        
+        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.2);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.2);
+    }
+
+    // Chord Logic
+    function showChord(name) {
+        const display = document.getElementById('chord-display');
+        display.innerHTML = `Menampilkan posisi jari untuk <b>${name}</b>... <br> <small>(Simulasi Visual Aktif)</small>`;
+        if(name === 'C Mayor') playSound(261);
+        if(name === 'G Mayor') playSound(196);
+        if(name === 'A Minor') playSound(220);
+    }
+
+    // Metronome Logic
+    let metroId = null;
+    const bpmSlider = document.getElementById('bpm-slider');
+    const bpmVal = document.getElementById('bpm-val');
+
+    bpmSlider.oninput = () => {
+        bpmVal.innerText = bpmSlider.value;
+        if(metroId) { stopMetronome(); startMetronome(); }
+    };
+
+    function toggleMetronome() {
+        const btn = document.getElementById('btn-metro');
+        if(metroId) {
+            stopMetronome();
+            btn.innerText = "START";
+        } else {
+            startMetronome();
+            btn.innerText = "STOP";
+        }
+    }
+
+    function startMetronome() {
+        const ms = 60000 / bpmSlider.value;
+        metroId = setInterval(() => {
+            playSound(880); // Suara klik tinggi
+        }, ms);
+    }
+
+    function stopMetronome() {
+        clearInterval(metroId);
+        metroId = null;
+    }
+</script>
+
+</body>
+</html>
